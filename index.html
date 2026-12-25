@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GreenFix</title>
+<meta name="claude:search" content="GreenFix is a campus environmental complaint tracker. People report overflowing bins, dirty washrooms, water leaks and lights left on, then follow each issue until it is resolved. A green noticeboard style page with a form, a report list and category counts.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef4ef;--card:#fff;--ink:#13261c;--mute:#546a5d;--green:#146c43;--on:#fff;--line:#c9d8ce;--amber:#b86e00;--blue:#1d63a8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1c15;--card:#17281f;--ink:#e8f2eb;--mute:#9db5a7;--green:#4cc38a;--on:#082014;--line:#2c4438;--amber:#f0ac46;--blue:#7ab8f5}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1c15;--card:#17281f;--ink:#e8f2eb;--mute:#9db5a7;--green:#4cc38a;--on:#082014;--line:#2c4438;--amber:#f0ac46;--blue:#7ab8f5}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main,header div,footer{max-width:880px;margin:auto;padding:20px}
+header{background:var(--green);color:var(--on)}
+h1,h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.1;margin:0 0 10px}
+h1{font-size:clamp(3rem,12vw,5.5rem);font-weight:800}
+section{margin-bottom:36px}
+form,.item,.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+form{display:grid;gap:12px}
+label{display:grid;gap:4px;font-weight:600}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px}
+button{cursor:pointer}
+button.go{background:var(--green);color:var(--on);border:0;font-weight:700}
+:focus-visible{outline:3px solid var(--amber)}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:14px}
+.stats b{display:block;font-size:2rem}
+.bar{display:grid;grid-template-columns:150px 1fr 30px;gap:8px;align-items:center}
+.bar i{height:12px;background:var(--green);border-radius:3px}
+.item{margin-top:10px;border-left:8px solid var(--amber);overflow-wrap:anywhere}
+.item.s1{border-left-color:var(--blue)}
+.item.s2{border-left-color:var(--green)}
+.row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+[hidden]{display:none!important}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools input{flex:1;min-width:180px}
+.item.hot{box-shadow:0 0 0 2px var(--amber)}
+small,.mute{color:var(--mute)}
+
+header{position:relative;overflow:hidden;background:linear-gradient(120deg,#0b3d27,#146c43,#2a9d63,#0f5c46);background-size:300% 300%;animation:flow 12s ease infinite;color:#fff}
+header div{position:relative;padding-top:56px;padding-bottom:72px}
+header h1{animation:rise .7s both}
+header p{font-size:1.2rem;animation:rise .7s .15s both}
+header a{display:inline-block;margin:8px 10px 0 0;padding:12px 22px;border-radius:99px;background:#fff;color:#0b3d27;font-weight:700;text-decoration:none;animation:rise .7s .3s both;transition:translate .2s}
+header a+a{background:transparent;color:#fff;border:2px solid #fff}
+header a:hover{translate:0 -3px}
+header span{position:absolute;bottom:-60px;width:26px;height:26px;border-radius:0 100%;background:#b8f2c9;opacity:0;animation:float 9s linear infinite;pointer-events:none}
+header span:nth-of-type(1){left:55%}
+header span:nth-of-type(2){left:70%;animation-delay:2s;scale:1.6}
+header span:nth-of-type(3){left:84%;animation-delay:4s}
+header span:nth-of-type(4){left:94%;animation-delay:6s;scale:1.3}
+main{counter-reset:none}
+section{opacity:0;translate:0 30px;transition:opacity .6s,translate .6s}
+section.show{opacity:1;translate:none}
+h2{font-size:1.8rem}
+form,.box{border-radius:18px;padding:24px;box-shadow:0 12px 30px #0b3d271f}
+.item{border-radius:14px;transition:translate .2s,box-shadow .2s}
+.item:hover{translate:0 -3px;box-shadow:0 10px 24px #0b3d2726}
+.item.new{animation:rise .5s both}
+.item.hot{animation:pulse 2s infinite}
+input:focus,select:focus,textarea:focus{border-color:var(--green)}
+button{transition:translate .15s,filter .15s}
+button:hover:enabled{translate:0 -2px;filter:brightness(1.1)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.stats div{padding:14px;border-radius:12px;background:var(--bg);border-top:5px solid var(--amber)}
+.stats div:nth-child(2){border-top-color:var(--blue)}
+.stats div:nth-child(3){border-top-color:var(--green)}
+.bar{margin:6px 0}
+.bar i{border-radius:99px;transform-origin:left}
+.intro .bar i{animation:grow 1s both}
+footer{text-align:center;color:var(--mute)}
+@keyframes flow{50%{background-position:100% 50%}}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+@keyframes float{10%{opacity:.5}to{transform:translate(-60px,-420px) rotate(320deg);opacity:0}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #b86e0040}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><span></span><span></span><span></span><span></span><div>
+<h1>GreenFix</h1>
+<p>See waste on campus? Report it, and follow it until it is fixed.</p>
+<a href="#report">Report a problem</a><a href="#reports">View reports</a>
+</div></header>
+<main>
+<section id="report">
+<h2>Report a problem</h2>
+<form id="form">
+<label>Problem<select id="type">
+<option>Overflowing bin</option>
+<option>Dirty washroom</option>
+<option>Water leak</option>
+<option>Unnecessary lights</option>
+<option>Broken furniture or fixture</option>
+<option>Electrical hazard</option>
+<option>Wi-Fi or lab computer</option>
+<option>Other</option>
+</select></label>
+<label id="otherBox" hidden>Describe the problem<input id="other" maxlength="60" placeholder="Stray dogs near the canteen"></label>
+<label>Urgency<select id="urgency">
+<option value="1">Normal</option>
+<option value="2">High</option>
+<option value="3">Dangerous</option>
+</select></label>
+<label>Location<input id="place" required maxlength="80" placeholder="Block B, second floor"></label>
+<label>Details<textarea id="note" rows="3" maxlength="300" placeholder="What did you see?"></textarea></label>
+<button class="go">Send report</button>
+<span id="msg" role="status"></span>
+</form>
+</section>
+<section>
+<h2>Campus status</h2>
+<div class="box">
+<div class="stats" id="stats"></div>
+<div id="bars"></div>
+<p class="mute" id="avg"></p>
+</div>
+</section>
+<section id="reports">
+<div class="row">
+<h2>Reports</h2>
+<select id="filter" aria-label="Filter by status">
+<option value="">All</option>
+<option value="0">Reported</option>
+<option value="1">In progress</option>
+<option value="2">Resolved</option>
+</select>
+</div>
+<div class="tools">
+<input id="search" type="search" placeholder="Search place or problem" aria-label="Search reports">
+<select id="kind" aria-label="Filter by problem"><option value="">All problems</option></select>
+<select id="sort" aria-label="Sort reports">
+<option value="new">Newest first</option>
+<option value="top">Most urgent and supported</option>
+</select>
+<button id="csv" type="button" hidden>Download CSV</button>
+</div>
+<p class="mute" id="mode">Connecting…</p>
+<div id="list"></div>
+</section>
+<section>
+<h2>Why it matters</h2>
+<p>A leaking tap wastes water, lights left on waste electricity, and overflowing bins and dirty washrooms spread disease. GreenFix connects the campus community with maintenance teams, so problems are seen and tracked.</p>
+<p>It supports UN Sustainable Development Goals 6 (clean water and sanitation), 11 (sustainable cities and communities) and 12 (responsible consumption).</p>
+</section>
+</main>
+<footer>GreenFix, an Environmental Studies final project</footer>
+<script>
+const $=id=>document.getElementById(id)
+const names=["Reported","In progress","Resolved"]
+const types=[...$("type").options].map(o=>o.value)
+let reports=[]
+let db=null
+let ready=false
+const seen=new Set()
+let downloads=null
+const urgencies=["","Normal","High","Dangerous"]
+types.forEach(t=>$("kind").append(new Option(t,t)))
+
+const label=r=>r.type==="Other"&&r.custom?r.custom:r.type
+const score=r=>(r.status<2?100:0)+(r.urgency||1)*10+(r.votes||0)
+const voted=id=>{
+	try{return !!localStorage.getItem("gf-vote-"+id)}catch{return false}
+}
+const age=r=>{
+	const d=Math.floor(((r.done||Date.now())-r.time)/864e5)
+	return (r.status===2?"Fixed in ":"Open for ")+d+(d===1?" day":" days")
+}
+const action=(text,fn)=>{
+	const b=el("button",text)
+	b.type="button"
+	b.onclick=async()=>{
+		b.disabled=true
+		try{await fn()}
+		catch{$("msg").textContent="Could not update. You may only have view access.";alertBox(b)}
+	}
+	return b
+}
+const alertBox=b=>{
+	b.textContent="No access to update"
+}
+
+const el=(tag,text,cls)=>{
+	const e=document.createElement(tag)
+	if(text!==undefined)e.textContent=text
+	if(cls)e.className=cls
+	return e
+}
+
+const local=()=>{
+	try{return JSON.parse(localStorage.getItem("greenfix"))||[]}catch{return []}
+}
+
+const save=async r=>{
+	if(db){
+		await db.doc("reports/"+r.id).set(r)
+		return
+	}
+	reports=[r,...reports.filter(x=>x.id!==r.id)].sort((a,b)=>b.time-a.time)
+	localStorage.setItem("greenfix",JSON.stringify(reports))
+	draw()
+}
+
+const draw=()=>{
+	$("stats").replaceChildren(...names.map((n,i)=>{
+		const d=el("div",n)
+		d.prepend(el("b",reports.filter(r=>r.status===i).length))
+		return d
+	}))
+	const counts=types.map(t=>reports.filter(r=>r.type===t).length)
+	const max=Math.max(1,...counts)
+	$("bars").replaceChildren(...types.map((t,i)=>{
+		const row=el("div",undefined,"bar")
+		const bar=el("i")
+		bar.style.width=counts[i]/max*100+"%"
+		row.append(el("span",t),bar,el("span",counts[i]))
+		return row
+	}))
+	const f=$("filter").value
+	const fixed=reports.filter(r=>r.status===2&&r.done)
+	$("avg").textContent=fixed.length?"Average time to fix: "+(fixed.reduce((a,r)=>a+r.done-r.time,0)/fixed.length/36e5).toFixed(1)+" hours":""
+	const q=$("search").value.trim().toLowerCase()
+	const k=$("kind").value
+	const shown=reports.filter(r=>(f===""||r.status===+f)&&(!k||r.type===k)&&(label(r)+" "+r.place+" "+r.note).toLowerCase().includes(q))
+	if($("sort").value==="top")shown.sort((a,b)=>score(b)-score(a))
+	$("list").replaceChildren(...shown.map(r=>{
+		const card=el("article",undefined,"item s"+Number(r.status)+(r.urgency===3&&r.status<2?" hot":"")+(seen.has(r.id)?"":" new"))
+		seen.add(r.id)
+		const top=el("div",undefined,"row")
+		top.append(el("strong",label(r)+" at "+r.place),el("span",names[r.status]))
+		card.append(top,el("div",r.note),el("small",urgencies[r.urgency||1]+" urgency. "+age(r)+". "+(r.votes||0)+" others affected. "+new Date(r.time).toLocaleString()))
+		if(r.status<2){
+			const wrap=el("div",undefined,"tools")
+			const me=action(voted(r.id)?"You supported this":"I see this too",async()=>{
+				await save({...r,votes:(r.votes||0)+1})
+				try{localStorage.setItem("gf-vote-"+r.id,"1")}catch{}
+				draw()
+			})
+			me.disabled=voted(r.id)
+			wrap.append(me,action(r.status?"Mark resolved":"Start work",()=>save({...r,status:r.status+1,done:r.status===1?Date.now():0})))
+			card.append(wrap)
+		}
+		return card
+	}))
+	if(!shown.length)$("list").append(el("p",ready?"No matching reports.":"Loading…"))
+}
+
+$("form").onsubmit=async e=>{
+	e.preventDefault()
+	if(!ready||!$("place").value.trim())return
+	const custom=$("type").value==="Other"?$("other").value.trim():""
+	if($("type").value==="Other"&&!custom){
+		$("msg").textContent="Describe the problem first."
+		return
+	}
+	const place=$("place").value.trim().toLowerCase()
+	if(reports.some(x=>x.status<2&&x.type===$("type").value&&x.place.toLowerCase()===place&&(x.custom||"").toLowerCase()===custom.toLowerCase())){
+		$("search").value=$("place").value.trim()
+		$("filter").value=""
+		$("kind").value=""
+		draw()
+		$("msg").textContent="Already reported. Find it under Reports and tap I see this too."
+		return
+	}
+	try{
+		await save({custom,urgency:+$("urgency").value,votes:0,id:Date.now()+"-"+Math.random().toString(36).slice(2,7),type:$("type").value,place:$("place").value.trim(),note:$("note").value.trim(),status:0,time:Date.now()})
+		$("form").reset()
+		$("otherBox").hidden=true
+		$("msg").textContent="Report sent."
+	}catch{
+		$("msg").textContent="Could not send. Check your access and try again."
+	}
+}
+
+$("filter").onchange=draw
+$("kind").onchange=draw
+$("sort").onchange=draw
+$("search").oninput=draw
+$("type").onchange=()=>{$("otherBox").hidden=$("type").value!=="Other"}
+$("csv").onclick=async()=>{
+	const cell=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"'
+	const rows=[["problem","place","details","urgency","status","supporters","reported","resolved"],...reports.map(r=>[label(r),r.place,r.note,urgencies[r.urgency||1],names[r.status],r.votes||0,new Date(r.time).toISOString(),r.done?new Date(r.done).toISOString():""])]
+	try{await downloads.save({filename:"greenfix-reports.csv",data:rows.map(x=>x.map(cell).join(",")).join("\n")})}catch{}
+}
+
+const offline=()=>{
+	db=null
+	ready=true
+	reports=local()
+	$("mode").textContent="Demo mode: reports are saved only on this device."
+	draw()
+}
+
+const start=async()=>{
+	if(window.claude)window.claude.use("downloads").then(d=>{downloads=d;$("csv").hidden=!d})
+	db=window.claude?await window.claude.use("db"):null
+	if(!db)return offline()
+	db.collection("reports").onSnapshot(s=>{
+		reports=s.docs.map(d=>d.data()).sort((a,b)=>b.time-a.time)
+		ready=true
+		$("mode").textContent="Shared with everyone who has access."
+		draw()
+	},()=>{$("mode").textContent="Could not load reports."})
+}
+
+const watcher=new IntersectionObserver(es=>es.forEach(e=>{
+	if(e.isIntersecting)e.target.classList.add("show")
+}),{threshold:.05})
+document.querySelectorAll("section").forEach(x=>watcher.observe(x))
+document.body.classList.add("intro")
+setTimeout(()=>document.body.classList.remove("intro"),2500)
+draw()
+start()
+</script>
+</body>
+</html>
